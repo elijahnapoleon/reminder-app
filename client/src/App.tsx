@@ -23,9 +23,9 @@ function App(){
                 "content-type" : "application/json"
               },
               body : JSON.stringify({
-                "github" : githubUser,
-                "leetcode" : leetcodeUser,
-                "email" : email
+                "email" : email,
+                "github_username" : githubUser,
+                "leetcode_username" : leetcodeUser
               })}).then(response => {
               console.log(response.status);
             });
