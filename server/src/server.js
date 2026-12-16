@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 
 import {router as userRouter} from "./routes/users.js";
 import { fetchGithubEvents } from "./services/githubservices.js";
+import { saveGithubActivity } from "./services/activityService.js";
 import pool from "./config/database.js";
 
 dotenv.config();
@@ -38,7 +39,6 @@ app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
 
-
 pool.query("SELECT NOW()")
   .then(res => {
     console.log("Database connected:", res.rows[0]);
@@ -46,3 +46,4 @@ pool.query("SELECT NOW()")
   .catch(err => {
     console.log("Database connection failed:", err)
   });
+

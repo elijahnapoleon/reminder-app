@@ -13,7 +13,7 @@ function App(){
     
             const formData = new FormData(e.currentTarget);
 
-            const githubUser = formData.get("githubUser")?.toString().trim() || null; //Return null instead of empty string
+            const githubUser = formData.get("githubUser")?.toString().trim() || null;
             const leetcodeUser = formData.get("leetcodeUser")?.toString().trim() || null;
             const email = formData.get("email");
 
