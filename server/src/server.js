@@ -1,23 +1,19 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import dotenv from "dotenv";
 
 import {router as userRouter} from "./routes/users.js";
-import { fetchGithubEvents } from "./services/githubservices.js";
-import { saveGithubActivity } from "./services/activityService.js";
 import pool from "./config/database.js";
-
-dotenv.config();
+import { reminders } from "./jobs/reminderJob.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(helmet());
 
-app.use(cors({origin: "http://localhost:5173"}));
-
+app.use(cors("http://localhost:5173"));
 
 app.use(express.json({limit: "10kb"}));
 
@@ -47,3 +43,4 @@ pool.query("SELECT NOW()")
     console.log("Database connection failed:", err)
   });
 
+reminders.start();

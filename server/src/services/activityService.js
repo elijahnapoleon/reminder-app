@@ -1,5 +1,7 @@
 import pool from "../config/database.js";
 import {fetchGithubEvents} from "./githubservices.js";
+import { sendReminder } from "./reminderService.js";
+
 async function saveGithubActivity(){
     try{
         const res = await pool.query(
@@ -40,7 +42,7 @@ async function syncStatus(userId, platform_,status,message = null){
                 ON CONFLICT (user_id, platform)
                 DO UPDATE SET last_checked_at = NOW(), last_success_at = NOW(), error_message = null`,
                 [userId, platform_]
-            )
+            );
         }
         else if(status === 'fail'){      
             await pool.query(
@@ -49,7 +51,7 @@ async function syncStatus(userId, platform_,status,message = null){
                 ON CONFLICT (user_id, platform)
                 DO UPDATE SET last_checked_at = NOW(), error_message = $3`,
                 [userId, platform_, message]
-            )
+            );
         }
     } catch (err) {
             console.error("syncStatus failed", {userId, platform_, status}, err);
@@ -57,4 +59,43 @@ async function syncStatus(userId, platform_,status,message = null){
         
 }
 
-export {saveGithubActivity};
+async function checkInactivity(){
+    try {
+        const users = await pool.query(
+            `SELECT * FROM users`
+        );
+
+        for(const user of users.rows){
+            const lastActivity = await pool.query(
+                `SELECT occurred_at FROM activities
+                WHERE user_id = $1
+                ORDER BY occurred_at DESC
+                LIMIT 1`,
+                [user.id]
+            );
+
+            let inactivity;
+            
+            if(lastActivity.rows.length !== 0){
+                inactivity = Number(Math.floor((Date.now() - new Date(lastActivity.rows[0].occurred_at).getTime()) / (1000 * 60 * 60 * 24)));
+            }
+            else{
+                inactivity = Number(Math.floor((Date.now() - new Date(user.created_at).getTime()) / (1000 * 60 * 60 * 24)));
+            }
+
+            if(user.reminders_enabled == true && inactivity >= user.inactive_days){
+                await sendReminder({
+                    id : user.id,
+                    email : user.email,
+                    github_username : user.github_username,
+                    leetcode_username : user.leetcode_username,
+                    days : inactivity
+                });
+            }
+        }
+    } catch (err) {
+        console.error("Failed to calculate inactivity", err);
+    }
+}
+
+export {saveGithubActivity, checkInactivity};
