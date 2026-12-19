@@ -12,10 +12,9 @@ async function sendEmail(email){
     });
 
     if(error) {
-        throw new Error({error});
+        throw new Error(error.message);
     }
 
-    console.log({data});
 }
 
 export {sendEmail};

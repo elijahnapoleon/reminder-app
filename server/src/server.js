@@ -7,6 +7,7 @@ import rateLimit from "express-rate-limit";
 import {router as userRouter} from "./routes/users.js";
 import pool from "./config/database.js";
 import { reminders } from "./jobs/reminderJob.js";
+import { checkInactivity } from "./services/activityService.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -43,4 +44,4 @@ pool.query("SELECT NOW()")
     console.log("Database connection failed:", err)
   });
 
-reminders.start();
+checkInactivity();

@@ -66,35 +66,39 @@ async function checkInactivity(){
         );
 
         for(const user of users.rows){
-            const lastActivity = await pool.query(
+            try {
+                const lastActivity = await pool.query(
                 `SELECT occurred_at FROM activities
                 WHERE user_id = $1
                 ORDER BY occurred_at DESC
                 LIMIT 1`,
                 [user.id]
-            );
+                );
 
-            let inactivity;
-            
-            if(lastActivity.rows.length !== 0){
-                inactivity = Number(Math.floor((Date.now() - new Date(lastActivity.rows[0].occurred_at).getTime()) / (1000 * 60 * 60 * 24)));
-            }
-            else{
-                inactivity = Number(Math.floor((Date.now() - new Date(user.created_at).getTime()) / (1000 * 60 * 60 * 24)));
-            }
+                let inactivity;
+                
+                if(lastActivity.rows.length !== 0){
+                    inactivity = Number(Math.floor((Date.now() - new Date(lastActivity.rows[0].occurred_at).getTime()) / (1000 * 60 * 60 * 24)));
+                }
+                else{
+                    inactivity = Number(Math.floor((Date.now() - new Date(user.created_at).getTime()) / (1000 * 60 * 60 * 24)));
+                }
 
-            if(user.reminders_enabled == true && inactivity >= user.inactive_days){
-                await sendReminder({
-                    id : user.id,
-                    email : user.email,
-                    github_username : user.github_username,
-                    leetcode_username : user.leetcode_username,
-                    days : inactivity
-                });
+                if(user.reminders_enabled == true && inactivity >= user.inactive_days){
+                    await sendReminder({
+                        id : user.id,
+                        email : user.email,
+                        github_username : user.github_username,
+                        leetcode_username : user.leetcode_username,
+                        days : inactivity
+                    });
+                }
+            } catch (err) {
+                console.error(err);
             }
         }
     } catch (err) {
-        console.error("Failed to calculate inactivity", err);
+        console.error("Failed to retrieve users", err);
     }
 }
 
